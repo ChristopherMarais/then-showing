@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Then Showing</title>
+<meta name="description" content="Pick a date and a number of years: see the best-rated movies that came out that week, back then. Filter to public-domain films.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and playful: a night out at the pictures, but a working tool first
+   IDEA an old cinema's changeable-letter marquee, set to a week in the past
+   PICTURE the lit marquee board carrying that week's top film, ringed with bulbs, on a velvet curtain
+   COLOUR velvet red field, backlit white board with black letters, bulb yellow accent; white page by day, near-black red at night
+   TYPE Big Shoulders Display for marquee letters and figures + Instrument Sans for text
+   LAYOUT title across the top, marquee full width beneath it, controls in one strip, then the programme list; phone stacks in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120709);--ink:light-dark(#1d0d10,#f7eeee);--soft:light-dark(#6b5559,#bba8ab);--rule:light-dark(#eadcde,#3a2226);--panel:light-dark(#fbf5f5,#1c0d10);--velvet:light-dark(#a80f29,#5a0816);--velvet2:light-dark(#8a0b20,#46060f);--accent:light-dark(#a80f29,#ff7088);--bulb:#ffd34d;--board:#fbfaf6;--letter:#141012}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.curtain{background:repeating-linear-gradient(90deg,var(--velvet) 0 38px,var(--velvet2) 52px,var(--velvet) 66px);color:#fff;padding-top:22px;padding-bottom:34px}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 20px;margin-bottom:18px}
+h1{font:900 clamp(34px,5vw,48px)/1.05 "Big Shoulders Display",Impact,sans-serif;letter-spacing:.01em;margin:0}
+.top p{margin:0;max-width:40em;color:#ffe9ec}
+.frame{position:relative;padding:24px;border-radius:14px;background:#3b0610 radial-gradient(circle,#7d5a1e 0 3.5px,transparent 4.5px) 4px 4px/20px 20px space;box-shadow:inset 0 0 0 2px #00000040}
+.frame::before{content:"";position:absolute;inset:0;border-radius:14px;background:radial-gradient(circle,var(--bulb) 0 3.5px,#ffd34d55 4.5px,transparent 7px) 4px 4px/20px 20px space;animation:glow 1.4s steps(2) infinite}
+@keyframes glow{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.frame::before{animation:none}}
+.board{position:relative;background:var(--board);color:var(--letter);border-radius:4px;padding:14px clamp(14px,3vw,34px) 16px;text-align:center;box-shadow:0 0 0 3px #2a040b,0 0 40px #fff3}
+.rail{text-wrap:balance;font:700 clamp(17px,2.4vw,26px)/1.25 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:4px 0 6px;border-bottom:2px solid #d9d2c6}
+.rail:last-child{border-bottom:0}
+.rail.big{font-weight:900;font-size:clamp(34px,6.6vw,76px);line-height:1.02;letter-spacing:.02em;padding:8px 0 10px;text-wrap:balance;overflow-wrap:anywhere}
+.rail.big a{color:inherit;text-decoration:none}
+.rail.big a:hover{text-decoration:underline;text-decoration-thickness:3px}
+.rail .dim{color:#7a6e70}
+.controls{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;margin-top:22px}
+.grp{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:end}
+.ctl label,.ctl .lab{display:block;font-size:14px;font-weight:600;color:#ffe9ec;margin-bottom:5px}
+.ctl input[type=date],.ctl input[type=number],.ctl select{height:44px;border:1.5px solid #ffffff80;border-radius:8px;background:#2a040bcc;color:#fff;padding:0 10px;font-size:16px}
+.ctl input[type=date]{min-width:11em}
+.ctl select{padding-right:6px}
+.years{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.years input{width:5.2em;text-align:center}
+.chip,.step{height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:1.5px solid #ffffff70;background:transparent;color:#fff;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--bulb);color:#2a040b;border-color:var(--bulb)}
+.chip:hover,.step:hover{border-color:#fff}
+.toggle{display:flex;align-items:center;gap:10px;height:44px;cursor:pointer;font-weight:600;white-space:nowrap}
+.toggle input{appearance:none;width:48px;height:28px;border-radius:14px;background:#2a040b;border:1.5px solid #ffffff90;position:relative;cursor:pointer;margin:0;flex:none}
+.toggle input::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;transition:transform .15s}
+.toggle input:checked{background:var(--bulb);border-color:var(--bulb)}
+.toggle input:checked::after{transform:translateX(20px);background:#2a040b}
+:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+main{padding-top:26px;padding-bottom:40px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 20px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+h2{font:900 clamp(26px,3.4vw,36px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:0;letter-spacing:.01em}
+.sortby{display:flex;gap:6px;flex-wrap:wrap}
+.sortby button{height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--rule);background:transparent;cursor:pointer;font-weight:600;font-size:15px}
+.sortby button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub{color:var(--soft);margin:8px 0 0}
+ol.list{list-style:none;margin:0;padding:0}
+.film{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:4px 18px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.rank{font:900 34px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--accent);padding-top:2px}
+.film h3{margin:0;font-size:20px;line-height:1.25}
+.film h3 a{color:inherit;text-decoration:none}
+.film h3 a:hover{text-decoration:underline}
+.orig{color:var(--soft);font-style:italic;font-size:15px}
+.meta{color:var(--soft);font-size:15px;margin-top:2px}
+.when{font-size:15px;margin-top:4px}
+.when b{font-weight:600}
+.score{text-align:right;white-space:nowrap}
+.score .n{font:900 32px/1 "Big Shoulders Display",Impact,sans-serif}
+.score .v{display:block;color:var(--soft);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px;font-weight:600}
+.pd{display:inline-block;background:var(--bulb);color:#2a040b;font-size:13px;font-weight:700;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:3px;white-space:nowrap}
+.more{margin-top:18px;height:44px;padding:0 18px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;cursor:pointer;font-weight:700}
+.empty{padding:28px 0;max-width:46em}
+.empty h3{font:900 28px/1.1 "Big Shoulders Display",Impact,sans-serif;margin:0 0 6px}
+.empty button{margin:12px 10px 0 0;height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--accent);color:var(--bg);font-weight:700;cursor:pointer}
+.annis{margin-top:40px}
+.annis h2{font-size:28px;margin-bottom:12px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:10px}
+.agrid button{text-align:left;border:1.5px solid var(--rule);background:var(--panel);border-radius:10px;padding:10px 12px;cursor:pointer;min-height:84px}
+.agrid button:hover{border-color:var(--accent)}
+.agrid .y{font:900 22px/1 "Big Shoulders Display",Impact,sans-serif;color:var(--accent)}
+.agrid .t{display:block;font-weight:600;margin-top:4px;line-height:1.3}
+.agrid .t.none{color:var(--soft);font-weight:400}
+footer{border-top:1px solid var(--rule);padding-top:22px;padding-bottom:40px;color:var(--soft);font-size:14px}
+footer p{max-width:72em;margin:0 0 10px}
+.loading{opacity:.55;transition:opacity .2s}
+@media(max-width:600px){.frame{padding:18px}.grp,.grp .ctl{flex:1 1 100%}.ctl input[type=date],.ctl select{width:100%}.film{grid-template-columns:2.3em minmax(0,1fr)}.rank{font-size:28px}.score{grid-column:2;text-align:left;display:flex;gap:8px;align-items:baseline}.score .n{font-size:24px}.score .v{display:inline}}
+</style>
+</head>
+<body>
+<header class="curtain band">
+  <div class="wrap">
+    <div class="top">
+      <h1>Then Showing</h1>
+      <p>The best-rated films that opened in the same week, however many years ago you choose.</p>
+    </div>
+    <div class="frame" aria-live="polite">
+      <div class="board" id="board">
+        <div class="rail" id="mLine1">Now loading</div>
+        <div class="rail big" id="mTitle">The programme</div>
+        <div class="rail" id="mLine3"><span class="dim">One moment</span></div>
+      </div>
+    </div>
+    <form class="controls" id="form" autocomplete="off">
+      <div class="grp">
+      <div class="ctl"><label for="date">Date</label><input type="date" id="date" required></div>
+      <div class="ctl yr"><span class="lab" id="yrLab">Years ago</span>
+        <div class="years" role="group" aria-labelledby="yrLab">
+          <button type="button" class="step" id="minus" aria-label="One year fewer">−</button>
+          <input type="number" id="years" min="1" max="130" inputmode="numeric" aria-labelledby="yrLab">
+          <button type="button" class="step" id="plus" aria-label="One year more">+</button>
+          <span id="presets" style="display:contents"></span>
+        </div>
+      </div>
+      </div>
+      <div class="grp">
+      <div class="ctl"><label for="win">Window</label>
+        <select id="win"><option value="0">That exact day</option><option value="3">Same week (±3 days)</option><option value="7">Two weeks (±7 days)</option></select></div>
+      <div class="ctl"><label for="mode">Release date</label>
+        <select id="mode"><option value="us">US release</option><option value="first">First release anywhere</option></select></div>
+      <div class="ctl"><label class="toggle" for="pd"><input type="checkbox" id="pd" role="switch"> Public domain only</label></div>
+      </div>
+    </form>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="listTitle">The programme</h2><p class="sub" id="listSub">Loading film data…</p></div>
+      <div class="sortby" role="group" aria-label="Sort by">
+        <button type="button" data-sort="best" aria-pressed="true">Best overall</button>
+        <button type="button" data-sort="rating" aria-pressed="false">Highest rated</button>
+        <button type="button" data-sort="votes" aria-pressed="false">Most popular</button>
+      </div>
+    </div>
+    <ol class="list" id="list"></ol>
+    <div id="after"></div>
+    <section class="annis">
+      <h2 id="annTitle">The same week in other years</h2>
+      <div class="agrid" id="annis"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p><b>How it works.</b> Ratings, vote counts, runtimes, genres and directors come from the IMDb datasets; exact release dates come from Wikidata, joined on each film's IMDb id. A film is listed if it has at least 500 IMDb votes (50 for public-domain films) and Wikidata knows the day it opened. That covers about 95% of films with 50,000+ votes and fewer of the obscure ones. “Best overall” is the IMDb rating weighted by vote count, so a 9.0 from 40 voters doesn't outrank a 8.5 from a million. “US release” uses the first US date when Wikidata has one and the first release anywhere otherwise.</p>
+    <p><b>Public domain.</b> In the United States, every film published <span id="pdYear">1930</span> or earlier is in the public domain, and each January 1 another year joins. The toggle also includes later films Wikidata records as public domain in the US, usually because they were published without a copyright notice or the copyright wasn't renewed (<i>Night of the Living Dead</i>, for example). Music, characters or footage inside a film can carry separate rights, and other countries have different rules: check before you reuse anything. This is not legal advice.</p>
+    <p>Information courtesy of IMDb (<a href="https://www.imdb.com">imdb.com</a>), used under its non-commercial licence. Release dates and public-domain status from <a href="https://www.wikidata.org">Wikidata</a> (CC0). Letterboxd links go to each film's Letterboxd page. <span id="built"></span></p>
+  </div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAY = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const PRESETS = [10, 20, 25, 30, 50, 75, 100];
+const ANNIS = [1, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100];
+const now = new Date();
+const thisYear = now.getFullYear();
+const pdLast = thisYear - 96; // US: works published in year Y enter the public domain on Jan 1 of Y+96
+const M = 1500, C = 6.4;      // weighting for "Best overall"
+
+const pad = n => String(n).padStart(2, "0");
+const ymd = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const fromYmd = n => { const d = new Date(2000, Math.floor(n / 100) % 100 - 1, n % 100); d.setFullYear(Math.floor(n / 10000)); return d; };
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseIso = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); if (!m) return null; const d = new Date(2000, +m[2] - 1, +m[3]); d.setFullYear(+m[1]); return isNaN(d) ? null : d; };
+const shortDate = d => `${MON[d.getMonth()]} ${d.getDate()}`;
+const longDate = d => `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const shift = (d, years, days = 0) => { const x = new Date(d); x.setFullYear(x.getFullYear() - years); x.setDate(x.getDate() + days); return x; };
+const tt = id => "tt" + String(id).padStart(7, "0");
+const isPD = r => r[10] === 1 || Math.floor(r[3] / 10000) <= pdLast;
+const bayes = r => (r[6] * r[5] / 10 + M * C) / (r[6] + M);
+const fmtVotes = v => v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v >= 1e3 ? Math.round(v / 1e3) + "k" : String(v);
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+const store = { get(k) { try { return localStorage.getItem("ts." + k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem("ts." + k, v); } catch (e) {} } };
+const q = new URLSearchParams(location.search);
+const st = {
+  date: parseIso(q.get("date")) || new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+  years: Math.min(130, Math.max(1, parseInt(q.get("years") || store.get("years") || "25", 10) || 25)),
+  win: ["0", "3", "7"].includes(q.get("window") || store.get("win")) ? +(q.get("window") || store.get("win")) : 3,
+  mode: (q.get("release") || store.get("mode")) === "first" ? "first" : "us",
+  pd: (q.get("pd") || store.get("pd")) === "1",
+  sort: ["best", "rating", "votes"].includes(q.get("sort") || store.get("sort")) ? (q.get("sort") || store.get("sort")) : "best",
+  limit: 12
+};
+
+const cache = new Map();
+const load = y => {
+  if (!cache.has(y)) cache.set(y, fetch(`data/${y}.json`).then(r => r.ok ? r.json() : []).catch(() => []));
+  return cache.get(y);
+};
+const sorters = {
+  best: (a, b) => bayes(b.r) - bayes(a.r),
+  rating: (a, b) => b.r[5] - a.r[5] || b.r[6] - a.r[6],
+  votes: (a, b) => b.r[6] - a.r[6]
+};
+
+async function find(years) {
+  const c = shift(st.date, years), a = shift(st.date, years, -st.win), b = shift(st.date, years, st.win);
+  const lo = ymd(a), hi = ymd(b), ys = [];
+  for (let y = a.getFullYear(); y <= b.getFullYear(); y++) ys.push(y);
+  const rows = (await Promise.all(ys.map(load))).flat();
+  const seen = new Set(), list = [];
+  for (const r of rows) {
+    if (seen.has(r[0])) continue;
+    const d = st.mode === "us" ? (r[4] || r[3]) : r[3];
+    if (d < lo || d > hi || (st.pd && !isPD(r))) continue;
+    seen.add(r[0]);
+    list.push({ r, d });
+  }
+  list.sort(sorters[st.sort]);
+  return { c, a, b, list };
+}
+
+function rangeLabel(a, b, c) {
+  if (st.win === 0) return `${DAY[c.getDay()]}, ${longDate(c)}`;
+  if (a.getFullYear() !== b.getFullYear()) return `${longDate(a)} – ${longDate(b)}`;
+  if (a.getMonth() === b.getMonth()) return `${MON[a.getMonth()]} ${a.getDate()}–${b.getDate()}, ${a.getFullYear()}`;
+  return `${shortDate(a)} – ${shortDate(b)}, ${a.getFullYear()}`;
+}
+function offset(d, c) {
+  const n = Math.round((fromYmd(d) - c) / 864e5);
+  return n === 0 ? "the same day" : n < 0 ? `${plural(-n, "day")} earlier` : `${plural(n, "day")} later`;
+}
+
+function filmRow(x, i, c) {
+  const r = x.r, d = fromYmd(x.d), id = tt(r[0]);
+  const meta = [r[9] && `Directed by ${esc(r[9])}`, r[7] && `${r[7]} min`, r[8] && esc(r[8].replace(/,/g, ", "))].filter(Boolean).join(" · ");
+  const usNote = st.mode === "first" && r[4] && r[4] !== r[3] ? ` · US release ${shortDate(fromYmd(r[4]))}` : st.mode === "us" && r[4] && r[3] < r[4] ? ` · first shown ${shortDate(fromYmd(r[3]))}${Math.floor(r[3] / 1e4) !== Math.floor(r[4] / 1e4) ? ", " + Math.floor(r[3] / 1e4) : ""}` : "";
+  const pd = isPD(r);
+  return `<li class="film">
+    <div class="rank">${i + 1}</div>
+    <div>
+      <h3><a href="https://www.imdb.com/title/${id}/" target="_blank" rel="noopener">${esc(r[1])}</a>${pd ? '<span class="pd">Public domain (US)</span>' : ""}</h3>
+      ${r[2] ? `<div class="orig">${esc(r[2])}</div>` : ""}
+      <div class="meta">${meta}</div>
+      <div class="when">Opened <b>${DAY[d.getDay()]}, ${longDate(d)}</b>, ${offset(x.d, c)}${usNote}</div>
+      <div class="links"><a href="https://www.imdb.com/title/${id}/" target="_blank" rel="noopener">IMDb</a><a href="https://letterboxd.com/imdb/${id}/" target="_blank" rel="noopener">Letterboxd</a>${pd && r[11] ? `<a href="https://archive.org/details/${encodeURIComponent(r[11])}" target="_blank" rel="noopener">Watch free on Internet Archive</a>` : ""}</div>
+    </div>
+    <div class="score"><span class="n">${(r[5] / 10).toFixed(1)}</span><span class="v">${fmtVotes(r[6])} votes</span></div>
+  </li>`;
+}
+
+let token = 0;
+async function render() {
+  const my = ++token;
+  document.body.classList.add("loading");
+  const res = await find(st.years);
+  if (my !== token) return;
+  document.body.classList.remove("loading");
+  const { c, a, b, list } = res;
+  const label = rangeLabel(a, b, c);
+  const top = list[0];
+  $("#mLine1").textContent = (st.win === 0 ? "Opened on " : "The week of ") + label;
+  const t = $("#mTitle");
+  if (top) {
+    t.innerHTML = `<a href="https://www.imdb.com/title/${tt(top.r[0])}/" target="_blank" rel="noopener">${esc(top.r[1])}</a>`;
+    $("#mLine3").innerHTML = `${plural(st.years, "year")} ago <span class="dim">·</span> ${top.r[9] ? esc(top.r[9]) + ' <span class="dim">·</span> ' : ""}${(top.r[5] / 10).toFixed(1)} on IMDb`;
+  } else {
+    t.textContent = "Intermission";
+    $("#mLine3").innerHTML = `${plural(st.years, "year")} ago <span class="dim">· nothing on the bill</span>`;
+  }
+  const what = st.pd ? "public-domain films" : "films";
+  $("#listTitle").textContent = st.win === 0 ? `Opened ${longDate(c)}` : `Opened ${label}`;
+  $("#listSub").textContent = list.length
+    ? `${plural(list.length, st.pd ? "public-domain film" : "film")} ${st.win === 0 ? "that day" : `within ${plural(st.win, "day")} of ${longDate(c)}`}, ${plural(st.years, "year")} before ${longDate(st.date)}.${st.mode === "us" ? " US release dates where known, otherwise the first release anywhere." : ""}`
+    : `No ${what} found.`;
+  $("#list").innerHTML = list.slice(0, st.limit).map((x, i) => filmRow(x, i, c)).join("");
+  const after = $("#after");
+  if (!list.length) {
+    const need = st.date.getFullYear() - pdLast;
+    const tips = [];
+    if (st.pd && st.years < need) tips.push(`<button type="button" data-years="${need}">Go back ${need} years (${pdLast})</button>`);
+    if (st.pd && st.years < 100) tips.push(`<button type="button" data-years="100">Go back 100 years</button>`);
+    if (st.win < 7) tips.push(`<button type="button" data-win="7">Widen to two weeks</button>`);
+    const yr = c.getFullYear();
+    const why = yr > thisYear ? "That date is in the future." : yr < 1903 ? "There are no dated films that early in the data." :
+      st.pd ? `Almost every film from ${yr} is still under copyright in the US. Everything from ${pdLast} or earlier is public domain.` : "Nothing in the data opened in that window. Try a wider window.";
+    after.innerHTML = `<div class="empty"><h3>No ${what} that ${st.win ? "week" : "day"}</h3><p>${why}</p>${tips.join("")}</div>`;
+  } else if (list.length > st.limit) {
+    after.innerHTML = `<button type="button" class="more" id="more">Show all ${list.length}</button>`;
+  } else after.innerHTML = "";
+  sync();
+  annis();
+}
+
+async function annis() {
+  const my = token;
+  $("#annTitle").textContent = `The same ${st.win ? "week" : "day"} in other years`;
+  const set = [...new Set([...ANNIS, st.years])].filter(n => st.date.getFullYear() - n >= 1903).sort((x, y) => x - y);
+  const res = await Promise.all(set.map(n => find(n).then(r => ({ n, r }))));
+  if (my !== token) return;
+  $("#annis").innerHTML = res.map(({ n, r }) => {
+    const top = r.list[0];
+    return `<button type="button" data-years="${n}" aria-pressed="${n === st.years}"${n === st.years ? ' style="border-color:var(--accent)"' : ""}>
+      <span class="y">${n} ${n === 1 ? "year" : "years"} · ${r.c.getFullYear()}</span>
+      <span class="t${top ? "" : " none"}">${top ? esc(top.r[1]) : "No films on record"}</span></button>`;
+  }).join("");
+}
+
+function sync() {
+  const p = new URLSearchParams({ date: iso(st.date), years: st.years, window: st.win, release: st.mode, sort: st.sort });
+  if (st.pd) p.set("pd", "1");
+  try { history.replaceState(null, "", "?" + p); } catch (e) {}
+  store.set("years", st.years); store.set("win", st.win); store.set("mode", st.mode); store.set("sort", st.sort); store.set("pd", st.pd ? "1" : "0");
+  $("#date").value = iso(st.date);
+  $("#years").value = st.years;
+  $("#win").value = String(st.win);
+  $("#mode").value = st.mode;
+  $("#pd").checked = st.pd;
+  for (const btn of document.querySelectorAll("[data-sort]")) btn.setAttribute("aria-pressed", btn.dataset.sort === st.sort);
+  for (const btn of document.querySelectorAll("#presets .chip")) btn.setAttribute("aria-pressed", +btn.dataset.years === st.years);
+}
+
+function update(patch) { Object.assign(st, { limit: 12 }, patch); render(); }
+const setYears = n => { n = parseInt(n, 10); if (n >= 1 && n <= 130) update({ years: n }); };
+
+$("#presets").innerHTML = PRESETS.map(n => `<button type="button" class="chip" data-years="${n}" aria-pressed="false">${n}</button>`).join("");
+$("#form").addEventListener("submit", e => e.preventDefault());
+$("#date").addEventListener("change", e => { const d = parseIso(e.target.value); if (d) update({ date: d }); });
+$("#years").addEventListener("change", e => setYears(e.target.value));
+$("#minus").addEventListener("click", () => setYears(st.years - 1));
+$("#plus").addEventListener("click", () => setYears(st.years + 1));
+$("#win").addEventListener("change", e => update({ win: +e.target.value }));
+$("#mode").addEventListener("change", e => update({ mode: e.target.value }));
+$("#pd").addEventListener("change", e => update({ pd: e.target.checked }));
+document.addEventListener("click", e => {
+  const y = e.target.closest("[data-years]"), w = e.target.closest("[data-win]"), s = e.target.closest("[data-sort]");
+  if (y) { setYears(y.dataset.years); if (y.closest("#annis")) $("#board").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (w) update({ win: +w.dataset.win });
+  else if (s) update({ sort: s.dataset.sort });
+  else if (e.target.id === "more") { st.limit = 1e9; render(); }
+});
+
+$("#pdYear").textContent = pdLast;
+fetch("data/meta.json").then(r => r.json()).then(m => {
+  $("#built").textContent = `Data last refreshed ${m.built}: ${m.films.toLocaleString()} films.`;
+}).catch(() => {});
+sync();
+render();
+}
+</script>
+</body>
+</html>
