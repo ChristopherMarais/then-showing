@@ -1,13 +1,13 @@
 [
-[9150,"Hearts of the World","",19180312,19180312,65,1202,117,"Drama,Romance,War","D.W. Griffith",1,"HeartsOfTheWorld"],
-[8100,"A Trip to Mars","Himmelskibet",19180222,0,64,946,97,"Adventure,Fantasy,Sci-Fi","Holger-Madsen",1,"silent-a-trip-to-mars"],
-[8827,"Amarilly of Clothes-Line Alley","",19180311,19180311,62,852,67,"Comedy,Romance","Marshall Neilan",1,"AmarillyOfClothes-lineAlley1918MaryPickfordMarshallNeilanSilent"],
-[8854,"The Eyes of the Mummy","Die Augen der Mumie Ma",19181003,0,54,832,63,"Drama,Horror,Mystery","Ernst Lubitsch",1,"silent-the-eyes-of-the-mummy"],
-[8395,"Father Sergius","Otets Sergiy",19180514,0,68,704,112,"Biography,Drama,History","Yakov Protazanov & Alexandre Volkoff",1,"silent-father-sergius"],
-[8950,"Carmen","",19181217,0,61,519,80,"Drama","Ernst Lubitsch",0,"silent-carmen"],
-[8955,"Cecilia of the Pink Roses","",19180602,0,84,116,60,"Drama","Julius Steger",0,""],
-[6481,"Die Börsenkönigin","",19180523,0,60,87,53,"Drama,Romance","Edmund Edel",0,""],
-[132127,"Das Eskimobaby","",19180404,0,62,70,65,"Comedy","Walter Schmidthässler",1,"silent-das-eskimobaby"],
-[9309,"Little Women","",19181110,0,60,65,60,"Drama,Family,Romance","Harley Knoles",1,""],
-[9650,"The Squaw Man","",19181215,19181215,51,50,60,"Drama,Western","Cecil B. DeMille",1,""]
+[9150,"Hearts of the World","",19180312,19180312,65,1202,117,"Drama,Romance,War","D.W. Griffith",1,"HeartsOfTheWorld","English"],
+[8100,"A Trip to Mars","Himmelskibet",19180222,0,64,946,97,"Adventure,Fantasy,Sci-Fi","Holger-Madsen",1,"silent-a-trip-to-mars",""],
+[8827,"Amarilly of Clothes-Line Alley","",19180311,19180311,62,852,67,"Comedy,Romance","Marshall Neilan",1,"AmarillyOfClothes-lineAlley1918MaryPickfordMarshallNeilanSilent","English"],
+[8854,"The Eyes of the Mummy","Die Augen der Mumie Ma",19181003,0,54,832,63,"Drama,Horror,Mystery","Ernst Lubitsch",1,"silent-the-eyes-of-the-mummy","German"],
+[8395,"Father Sergius","Otets Sergiy",19180514,0,68,704,112,"Biography,Drama,History","Yakov Protazanov & Alexandre Volkoff",1,"silent-father-sergius","Russian"],
+[8950,"Carmen","",19181217,0,61,519,80,"Drama","Ernst Lubitsch",0,"silent-carmen","German"],
+[8955,"Cecilia of the Pink Roses","",19180602,0,84,116,60,"Drama","Julius Steger",0,"",""],
+[6481,"Die Börsenkönigin","",19180523,0,60,87,53,"Drama,Romance","Edmund Edel",0,"","German"],
+[132127,"Das Eskimobaby","",19180404,0,62,70,65,"Comedy","Walter Schmidthässler",1,"silent-das-eskimobaby","German"],
+[9309,"Little Women","",19181110,0,60,65,60,"Drama,Family,Romance","Harley Knoles",1,"","English"],
+[9650,"The Squaw Man","",19181215,19181215,51,50,60,"Drama,Western","Cecil B. DeMille",1,"","English"]
 ]
