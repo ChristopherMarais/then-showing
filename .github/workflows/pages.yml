@@ -3,6 +3,7 @@ name: Refresh movie data and deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore: ["site/data/**"]   # the build regenerates the data anyway
   schedule:
     - cron: "23 7 * * 1"   # every Monday, 07:23 UTC
   workflow_dispatch:
@@ -14,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true   # a newer run replaces one that is still going
 
 jobs:
   build:
@@ -25,8 +26,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Rebuild film data from IMDb and Wikidata
-        # If IMDb or Wikidata is unreachable, the data committed in site/data is deployed instead.
-        run: python3 scripts/build_data.py --cache .cache/imdb --out site/data || echo "::warning::Data refresh failed; deploying the committed data"
+        # Normally ~5 minutes. If IMDb or Wikidata is slow or unreachable, the step stops
+        # and the data committed in site/data is deployed instead.
+        run: python3 scripts/build_data.py --cache .cache/imdb --out site/data
+        timeout-minutes: 30
+        continue-on-error: true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

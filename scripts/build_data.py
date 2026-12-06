@@ -23,6 +23,7 @@ import gzip
 import io
 import json
 import os
+import shutil
 import sys
 import time
 import urllib.parse
@@ -80,9 +81,22 @@ def sparql(query, tries=6):
             return list(csv.DictReader(io.StringIO(text)))
         except Exception as e:  # rate limits, timeouts: back off and retry
             wait = 5 * 2 ** attempt
+            retry_after = getattr(e, "headers", None) and e.headers.get("Retry-After")
+            if retry_after and retry_after.isdigit():
+                wait = max(wait, min(int(retry_after), 300))
             log(f"  sparql error ({e}); retry in {wait}s")
             time.sleep(wait)
     raise RuntimeError("Wikidata query failed repeatedly")
+
+
+def batched(fn, chunks, workers):
+    """Run fn over chunks in a few threads (Wikidata allows little parallelism).
+    On failure, queued chunks are dropped instead of being retried one by one."""
+    ex = ThreadPoolExecutor(workers)
+    try:
+        yield from ex.map(fn, chunks)
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
 
 
 def wikidata_public_domain():
@@ -101,7 +115,7 @@ def wikidata_archive_ids():
     return out
 
 
-def wikidata_languages(ids, batch=400, workers=3):
+def wikidata_languages(ids, batch=400, workers=2):
     """imdb id -> original language names (English labels), as recorded on Wikidata (P364)."""
     chunks = [ids[i:i + batch] for i in range(0, len(ids), batch)]
     out = defaultdict(list)
@@ -112,18 +126,17 @@ def wikidata_languages(ids, batch=400, workers=3):
                       '?item wdt:P345 ?imdb ; wdt:P364 ?lang . ?lang rdfs:label ?name . '
                       'FILTER(LANG(?name) = "en") }')
 
-    with ThreadPoolExecutor(workers) as ex:
-        for rows in ex.map(run, chunks):
-            for r in rows:
-                name = r["name"][:1].upper() + r["name"][1:]
-                if name.endswith(" language"):
-                    name = name[:-9]
-                if name not in out[r["imdb"]]:
-                    out[r["imdb"]].append(name)
+    for rows in batched(run, chunks, workers):
+        for r in rows:
+            name = r["name"][:1].upper() + r["name"][1:]
+            if name.endswith(" language"):
+                name = name[:-9]
+            if name not in out[r["imdb"]]:
+                out[r["imdb"]].append(name)
     return out
 
 
-def wikidata_dates(ids, batch=350, workers=3):
+def wikidata_dates(ids, batch=350, workers=2):
     """imdb id -> list of (YYYYMMDD int, is_us)."""
     chunks = [ids[i:i + batch] for i in range(0, len(ids), batch)]
     out = defaultdict(list)
@@ -141,15 +154,14 @@ def wikidata_dates(ids, batch=350, workers=3):
             log(f"  dates batch {i + 1}/{len(chunks)}")
         return rows
 
-    with ThreadPoolExecutor(workers) as ex:
-        for rows in ex.map(run, enumerate(chunks)):
-            for r in rows:
-                if r["prec"] != "11" or not r["date"] or r["date"].startswith("-"):
-                    continue
-                y, m, d = r["date"][:10].split("-")
-                if m == "01" and d == "01":
-                    continue  # almost always a year-only date stored with day precision
-                out[r["imdb"]].append((int(y + m + d), r["place"] == US))
+    for rows in batched(run, enumerate(chunks), workers):
+        for r in rows:
+            if r["prec"] != "11" or not r["date"] or r["date"].startswith("-"):
+                continue
+            y, m, d = r["date"][:10].split("-")
+            if m == "01" and d == "01":
+                continue  # almost always a year-only date stored with day precision
+            out[r["imdb"]].append((int(y + m + d), r["place"] == US))
     return out
 
 
@@ -240,14 +252,15 @@ def main():
             r[12] = ", ".join(names[:2])
     log(f"  original language known for {sum(1 for t in dated if t in langs)} of {len(dated)} films")
 
-    os.makedirs(args.out, exist_ok=True)
-    for name in os.listdir(args.out):
-        if name.endswith(".json"):
-            os.remove(os.path.join(args.out, name))
+    # Write everything to a scratch folder first, then swap it in, so an interrupted
+    # build never leaves the site with half its data.
+    tmp = args.out.rstrip("/") + ".new"
+    shutil.rmtree(tmp, ignore_errors=True)
+    os.makedirs(tmp)
     counts = {}
     for year, recs in sorted(by_year.items()):
         rows = sorted(recs.values(), key=lambda r: -r[6])
-        with open(os.path.join(args.out, f"{year}.json"), "w", encoding="utf-8") as fh:
+        with open(os.path.join(tmp, f"{year}.json"), "w", encoding="utf-8") as fh:
             fh.write("[\n" + ",\n".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in rows) + "\n]\n")
         counts[year] = len(rows)
     meta = {
@@ -258,8 +271,15 @@ def main():
         "minVotes": MIN_VOTES,
         "minVotesOldOrPublicDomain": MIN_VOTES_OLD_OR_PD,
     }
-    with open(os.path.join(args.out, "meta.json"), "w") as fh:
+    with open(os.path.join(tmp, "meta.json"), "w") as fh:
         json.dump(meta, fh, separators=(",", ":"))
+    os.makedirs(args.out, exist_ok=True)
+    for name in os.listdir(args.out):
+        if name.endswith(".json"):
+            os.remove(os.path.join(args.out, name))
+    for name in os.listdir(tmp):
+        os.replace(os.path.join(tmp, name), os.path.join(args.out, name))
+    os.rmdir(tmp)
     log(f"wrote {len(counts)} year files to {args.out}")
 
 
