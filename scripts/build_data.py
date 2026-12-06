@@ -35,12 +35,12 @@ FILES = ["title.basics.tsv.gz", "title.ratings.tsv.gz", "title.crew.tsv.gz", "na
 WDQS = "https://query.wikidata.org/sparql"
 UA = "movie-time-machine-databuild/1.0 (static site data build; https://www.wikidata.org/wiki/Wikidata:Data_access)"
 
-MIN_VOTES = 500          # general threshold for a film to be listed
+MIN_VOTES = 100          # general threshold for a film to be listed
 MIN_VOTES_OLD_OR_PD = 50  # lower threshold for public-domain / pre-1931 films
 US = "http://www.wikidata.org/entity/Q30"
 
 FIELDS = ["id", "title", "originalTitle", "firstRelease", "usRelease", "rating10",
-          "votes", "runtime", "genres", "director", "pdUS", "archiveId"]
+          "votes", "runtime", "genres", "director", "pdUS", "archiveId", "languages"]
 
 
 def log(*a):
@@ -98,6 +98,28 @@ def wikidata_archive_ids():
     out = {}
     for r in rows:
         out.setdefault(r["imdb"], r["ia"])
+    return out
+
+
+def wikidata_languages(ids, batch=400, workers=3):
+    """imdb id -> original language names (English labels), as recorded on Wikidata (P364)."""
+    chunks = [ids[i:i + batch] for i in range(0, len(ids), batch)]
+    out = defaultdict(list)
+
+    def run(chunk):
+        values = " ".join(f'"{t}"' for t in chunk)
+        return sparql('SELECT ?imdb ?name WHERE { VALUES ?imdb { ' + values + ' } '
+                      '?item wdt:P345 ?imdb ; wdt:P364 ?lang . ?lang rdfs:label ?name . '
+                      'FILTER(LANG(?name) = "en") }')
+
+    with ThreadPoolExecutor(workers) as ex:
+        for rows in ex.map(run, chunks):
+            for r in rows:
+                name = r["name"][:1].upper() + r["name"][1:]
+                if name.endswith(" language"):
+                    name = name[:-9]
+                if name not in out[r["imdb"]]:
+                    out[r["imdb"]].append(name)
     return out
 
 
@@ -202,11 +224,21 @@ def main():
         director = " & ".join(names[n] for n in director_ids.get(tconst, []) if n in names)
         rec = [int(tconst[2:]), f["title"], f["orig"], first, us_first,
                round(f["rating"] * 10), f["votes"], f["runtime"], f["genres"], director,
-               1 if tconst in pd_us else 0, archive.get(tconst, "")]
+               1 if tconst in pd_us else 0, archive.get(tconst, ""), ""]
         for d in {first, us_first} - {0}:
             by_year[d // 10000][rec[0]] = rec
         kept += 1
     log(f"  {kept} films with a day-precise release date")
+
+    log("querying Wikidata for original languages")
+    dated = sorted({"tt%07d" % r[0] for recs in by_year.values() for r in recs.values()})
+    langs = wikidata_languages(dated)
+    for recs in by_year.values():
+        for r in recs.values():
+            # English first when present, then at most two names
+            names = sorted(langs.get("tt%07d" % r[0], []), key=lambda n: n != "English")
+            r[12] = ", ".join(names[:2])
+    log(f"  original language known for {sum(1 for t in dated if t in langs)} of {len(dated)} films")
 
     os.makedirs(args.out, exist_ok=True)
     for name in os.listdir(args.out):

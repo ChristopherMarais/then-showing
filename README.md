@@ -8,7 +8,9 @@ Pick a date (today by default) and a number of years. The site lists the best-ra
 
 * `scripts/build_data.py` downloads the [IMDb non-commercial datasets](https://developer.imdb.com/non-commercial-datasets/) (titles, ratings, vote counts, runtimes, genres, directors) and asks [Wikidata](https://query.wikidata.org) for each film's exact release dates (by country), US public-domain status and Internet Archive id, joined on the IMDb id. IMDb's free data only has release *years*, so the day comes from Wikidata.
 * It writes one small JSON file per release year to `site/data/`. The page (`site/index.html`, no build step, no dependencies) loads only the years it needs.
-* A film is listed if it has at least 500 IMDb votes (50 for public-domain or pre-1931 films) and Wikidata knows the day it opened.
+* A film is listed if it has at least 100 IMDb votes (50 for public-domain or pre-1931 films) and Wikidata knows the day it opened. Wikidata has the exact day for about 95% of films with 50,000+ votes but only about one in five with fewer than 500.
+* Original language also comes from Wikidata (P364) and drives the English / Not English filter.
+* "Hidden gems" lists films with fewer than 25,000 votes first, ranked by `(votes × rating + 150 × 6.4) / (votes + 150)`.
 * "Best overall" is a vote-weighted rating: `(votes × rating + 1500 × 6.4) / (votes + 1500)`.
 * Public domain (US): everything published 96+ years ago (1930 or earlier during 2026; the page moves the cutoff forward every January 1), plus later films Wikidata marks as public domain in the US.
 
