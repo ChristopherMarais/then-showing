@@ -1,6 +1,6 @@
 # Then Showing
 
-**Live site:** https://christophermarais.github.io/then-showing/
+**Live site:** https://gcmarais.com/then-showing/
 
 Pick a date (today by default) and a number of years. The site lists the best-rated films that opened in that week, that many years ago, with a toggle for films in the US public domain.
 
